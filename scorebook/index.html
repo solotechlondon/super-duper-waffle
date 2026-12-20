@@ -443,6 +443,20 @@ body{font-size:15px;line-height:1.4;padding-inline:12px}
 #app .lfb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 #app .lfb .btn{flex:1 1 auto;min-width:0}
 #app .btn.busy{opacity:.6;pointer-events:none}
+
+/* ===== design critique fixes ===== */
+#app .club small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em}
+#app .lb.alertb{display:inline-flex;align-items:center;gap:5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 10px;font-size:14px;color:var(--fg);background:var(--surface)}
+#app .lb.alertb:not(.on){color:var(--muted)}
+#app .lb.alertb.on{border-color:var(--accent-text);color:var(--accent-text)}
+#app .lv-score .sep,#app .board .sep{background:var(--board-muted);opacity:.45;width:14px;height:3px}
+#app .endbtn{background:transparent;border:2px solid var(--accent-text);color:var(--accent-text);box-shadow:none}
+#app .goalbtns+.adm{margin-top:4px}
+#app .mrow{grid-template-columns:auto minmax(0,1fr) auto}
+#app .mrow .d{white-space:nowrap;min-width:56px;font-size:18px}
+#app .who-list li.tap{min-height:48px}
+#app .chv{font-size:20px;color:var(--muted);margin-left:4px;vertical-align:-1px}
+#app .lv-score .mini{white-space:nowrap}
 </style>
 <div id="app"></div>
 <script>window.CFG={url:"https://mncmuaygjgcdjpooojgp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uY211YXlnamdjZGpwb29vamdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODk5NTEsImV4cCI6MjEwODI2NTk1MX0.yrO_fN8BsfakIdOHKK-tgvUSsOSbSPjr33fwe3Tzoi8",vapid:"BFSIN5EDWAJ_23cVhilpU_vLFlrK0j9mmnussYjTT_a3wjd_113otOIp8cyUHU5WAIEUYpOl6-09u1Nqio5fgkI"};</script>
@@ -686,7 +700,7 @@ function teamsHtml(){
   return '<div class="teams">'+S.teams.map(function(t){return '<button class="team" data-act="team" data-t="'+t.id+'" aria-pressed="'+(t.id===cur.id)+'"><b>'+esc(t.tab)+'</b><span>'+esc(t.sub)+'</span></button>';}).join('')+'</div>';
 }
 function headerHtml(){
-  return '<header class="top"><div class="club">Chesham Utd U11'+(REMOTE&&!ADMIN?'<small>View only</small>':TEST?'<small>TEST MODE</small>':'')+'</div><div class="hdr-r"><div class="sync" id="sync" data-s="'+ui.status+'" role="status">'+(STATUS[ui.status]||'')+'</div>'+(REMOTE&&CFG.vapid?'<button class="lb" data-act="notify" aria-label="'+(PUSH.on?'Turn goal alerts off':'Turn goal alerts on')+'">'+(PUSH.on?'\uD83D\uDD14':'\uD83D\uDD15')+'</button>':'')+(ADMIN?'<button class="lb plus" data-act="newMatch" aria-label="New match">+</button>':'')+(REMOTE?'<button class="lb" data-act="adminBtn">'+(ADMIN?'Log out':'Admin')+'</button>':'')+'</div></header>';
+  return '<header class="top"><div class="club">Chesham Utd U11'+(REMOTE&&!ADMIN?'<small>View only</small>':TEST?'<small>TEST MODE</small>':'')+'</div><div class="hdr-r">'+(REMOTE&&!ADMIN?'':'<div class="sync" id="sync" data-s="'+ui.status+'" role="status">'+(STATUS[ui.status]||'')+'</div>')+(REMOTE&&CFG.vapid?'<button class="lb alertb'+(PUSH.on?' on':'')+'" data-act="notify" aria-label="'+(PUSH.on?'Goal alerts on. Change alerts':'Turn goal alerts on')+'"><span aria-hidden="true">'+(PUSH.on?'\uD83D\uDD14':'\uD83D\uDD15')+'</span>Alerts</button>':'')+(ADMIN?'<button class="lb plus" data-act="newMatch" aria-label="New match">+</button>':'')+(REMOTE?'<button class="lb" data-act="adminBtn">'+(ADMIN?'Log out':'Admin')+'</button>':'')+'</div></header>';
 }
 var lastTabIx=null;
 function tabsHtml(){
@@ -706,8 +720,8 @@ function matchView(){
   var q=encodeURIComponent(m.venue||'');
   var h='';
   var isLive=m.status==='live',live=(isLive&&!ui.showFix),opp=esc(m.opp);
-  function scoreHtml(){return '<div class="lv-score"><div class="side"><div class="tname">Chesham</div><div class="score">'+m.us+'</div><button class="mini" data-act="adj" data-t="us" aria-label="Take one off Chesham score">-1</button></div><div class="sep"></div><div class="side"><div class="tname">'+opp+'</div><div class="score">'+m.them+'</div><button class="mini" data-act="adj" data-t="them" aria-label="Take one off '+opp+' score">-1</button></div></div>';}
-  if(live)h+='<div class="subbar"><span class="pill live">LIVE</span><span class="subc">'+esc(m.comp||'')+'</span><span class="wx chip" data-c="1" data-mid="'+m.id+'" title="Forecast"></span><button class="btn ghost sm" data-act="toggleFix">Details</button></div>';
+  function scoreHtml(){return '<div class="lv-score"><div class="side"><div class="tname">Chesham</div><div class="score">'+m.us+'</div><button class="mini" data-act="adj" data-t="us" aria-label="Take one off Chesham score">-1 goal</button></div><div class="sep"></div><div class="side"><div class="tname">'+opp+'</div><div class="score">'+m.them+'</div><button class="mini" data-act="adj" data-t="them" aria-label="Take one off '+opp+' score">-1 goal</button></div></div>';}
+  if(live)h+='<div class="subbar"><span class="pill live">LIVE</span><span class="subc">'+esc([team().tab,m.comp].filter(Boolean).join(', '))+'</span><span class="wx chip" data-c="1" data-mid="'+m.id+'" title="Forecast"></span><button class="btn ghost sm" data-act="toggleFix">Details</button></div>';
   else{
     if(isLive)h+='<div class="subbar"><button class="btn ghost sm" data-act="toggleFix">Back to live</button></div>';
     h+='<section class="card fixture"><div class="fix-top"><h2>'+esc(m.comp||'Fixture')+'</h2>'+statusPill(m)+'</div><div class="vs">vs '+opp+'</div><div class="date">'+esc(fmtDate(m.date))+'</div>';
@@ -720,11 +734,11 @@ function matchView(){
   }
   if(m.status==='upcoming')h+='<section class="card adm"><button class="btn primary big wide" data-act="status">Start match</button><p class="hint">Starts the clock'+(WA.on?' and posts the kick off details to WhatsApp':'')+'.</p></section>';
   if(isLive){var e0=elapsed(m),tt=teamOf(m),cp=m.clock.p||1;
-    var pbtn=m.clock.brk?'<button class="btn primary big wide" data-act="nextPeriod">Start '+tt.unit.toLowerCase()+' '+(cp+1)+'</button>':cp>=tt.n?'<button class="btn primary big wide" data-act="status">End match</button>':'<button class="btn primary big wide" data-act="endPeriod">End '+tt.unit.toLowerCase()+' '+cp+' (break)</button>';
+    var pbtn=m.clock.brk?'<button class="btn primary big wide" data-act="nextPeriod">Start '+tt.unit.toLowerCase()+' '+(cp+1)+'</button>':cp>=tt.n?'<button class="btn big wide endbtn" data-act="status">End match</button>':'<button class="btn big wide endbtn" data-act="endPeriod">End '+tt.unit.toLowerCase()+' '+cp+' (break)</button>';
     h+='<section class="board live'+(m.clock.run?' run':'')+'" aria-label="Live score"><div class="lv-clock"><div class="ctime" id="clk">'+fmtClock(matchMs(m))+'</div><div class="cper" id="clkp">'+clockLabel(m,e0)+'</div></div>'+scoreHtml()+'<div class="cbtns">'+(m.clock.brk?'':'<button class="btn" data-act="clockAdj" data-d="-1" aria-label="Take one minute off the clock">-1 min</button><button class="btn" data-act="clockAdj" data-d="1" aria-label="Add one minute to the clock">+1 min</button><button class="btn primary" data-act="clockToggle">'+(m.clock.run?'Pause':'Resume')+'</button>')+'</div></section>';
-    h+='<div class="adm">'+pbtn+'</div>';
   } else h+='<section class="board" aria-label="Score">'+scoreHtml()+'</section>';
-  h+='<div class="goalbtns"><button class="btn primary goalbtn" data-act="openUs"><b>+ Goal</b><span>Chesham</span></button><button class="btn goalbtn" data-act="openThem"><b>+ Goal</b><span>'+opp+'</span></button></div>';
+  var pAfter=isLive?'<div class="adm">'+pbtn+'</div>':'';
+  h+='<div class="goalbtns"><button class="btn primary goalbtn" data-act="openUs"><b>+ Goal</b><span>Chesham</span></button><button class="btn goalbtn" data-act="openThem"><b>+ Goal</b><span>'+opp+'</span></button></div>'+pAfter;
   if(m.status==='final'){var ug=m.us-m.goals.filter(function(x){return x.team==='us';}).length,ut=m.them-m.goals.filter(function(x){return x.team==='them';}).length;if(ADMIN&&(ug>0||ut>0))h+='<p class="hint">Scorers not added yet: '+(ug>0?ug+' Chesham':'')+(ug>0&&ut>0?', ':'')+(ut>0?ut+' '+opp:'')+'. Tap a goal button to add them. The score will not change.</p>';}
   var tl='';
   if(m.status!=='upcoming')tl+='<button class="btn primary wide" data-act="share">Share to WhatsApp</button>';
@@ -781,8 +795,13 @@ function goalRow(m,g){
 }
 
 function squadView(){
-  var h='<section class="card"><h2>'+esc(team().name)+' squad</h2><p class="hint">'+(team().coach?'Coach: '+esc(team().coach)+'. ':'')+'Add each shirt number. They show on the goal buttons so you can match names on the pitch.</p>';
   var ps=sortedPlayers(teamPlayers(team().id));
+  if(REMOTE&&!ADMIN){
+    var v='<section class="card"><h2>'+esc(team().name)+' squad</h2>'+(team().coach?'<p class="hint">Coach: '+esc(team().coach)+'</p>':'');
+    v+=ps.length?'<ul class="who-list">'+ps.map(function(p){return '<li><div class="shirt'+(p.num?'':' none')+'">'+(p.num?esc(p.num):'?')+'</div><div>'+esc(p.name)+(p.gk?'<span class="tag">GK</span>':'')+'</div><div></div></li>';}).join('')+'</ul>':'<p class="hint">No players yet.</p>';
+    return v+'</section>';
+  }
+  var h='<section class="card"><h2>'+esc(team().name)+' squad</h2><p class="hint">'+(team().coach?'Coach: '+esc(team().coach)+'. ':'')+'Add each shirt number. They show on the goal buttons so you can match names on the pitch.</p>';
   if(ps.length){
     h+='<div>'+ps.map(function(p){
       return '<div class="prow"><input class="field pnum" inputmode="numeric" maxlength="3" placeholder="#" value="'+esc(p.num||'')+'" data-field="num" data-pid="'+p.id+'" aria-label="Shirt number for '+esc(p.name)+'"><input class="field" value="'+esc(p.name)+'" data-field="name" data-pid="'+p.id+'" aria-label="Name"><label class="gk"><input type="checkbox" data-field="gk" data-pid="'+p.id+'"'+(p.gk?' checked':'')+'> GK</label><button class="x" data-act="delPlayer" data-pid="'+p.id+'" data-confirm aria-label="Remove '+esc(p.name)+'">&times;</button></div>';
@@ -802,7 +821,7 @@ function resultsView(){
   if(lg&&lg.rows&&lg.rows.length){
     var left=tMatches().filter(function(m){return m.status==='upcoming';}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
     var hh0=h;h='';
-    h+='<section class="card"><h2>'+esc(lg.title||'League table')+'</h2><table class="lt"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>L</th><th>D</th><th>Pts</th></tr></thead><tbody>'+lg.rows.map(function(r,i){return '<tr class="'+(r.us?'us ':'')+(i===(lg.top||2)-1?'cut':'')+'"><td>'+(i+1)+'</td><td>'+esc(r.team)+'</td><td>'+r.mp+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table><p class="hint">Top '+(lg.top||2)+' reach the final.'+(left.length?' Left to play: '+left.map(function(m){return esc(m.opp)+' ('+esc(shortDate(m.date))+')';}).join(', ')+'.':'')+(lg.asof?' Table as of '+esc(lg.asof)+'.':'')+'</p></section>';
+    h+='<section class="card"><h2>'+esc(lg.title||'League table')+'</h2><table class="lt"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>'+lg.rows.map(function(r,i){return '<tr class="'+(r.us?'us ':'')+(i===(lg.top||2)-1?'cut':'')+'"><td>'+(i+1)+'</td><td>'+esc(r.team)+'</td><td>'+r.mp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table><p class="hint">Top '+(lg.top||2)+' reach the final.'+(left.length?' Left to play: '+left.map(function(m){return esc(m.opp)+' ('+esc(shortDate(m.date))+')';}).join(', ')+'.':'')+(lg.asof?' Table as of '+esc(lg.asof)+'.':'')+'</p></section>';
     var lgi=stripCard(h);h=hh0+acc('league',esc(lg.title||'League table'),lgi);
   }
   var all=tMatches().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
@@ -819,7 +838,7 @@ function resultsView(){
   tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
   var sc=Object.keys(tally).map(function(id){return {p:byId(S.players,id),n:tally[id]};}).filter(function(x){return x.p;}).sort(function(a,b){return b.n-a.n;});
   h+='<section class="card"><h2>Top scorers</h2>';
-  if(sc.length)h+='<ul class="who-list">'+sc.map(function(x){return '<li class="tap" data-act="player" data-pid="'+x.p.id+'"><div class="shirt'+(x.p.num?'':' none')+'">'+(x.p.num?esc(x.p.num):'?')+'</div><div>'+esc(x.p.name)+' <i class="tapi">games</i></div><div class="goalsn">'+x.n+(x.n===1?' goal':' goals')+'</div></li>';}).join('')+'</ul>';
+  if(sc.length)h+='<ul class="who-list">'+sc.map(function(x){return '<li class="tap" data-act="player" data-pid="'+x.p.id+'"><div class="shirt'+(x.p.num?'':' none')+'">'+(x.p.num?esc(x.p.num):'?')+'</div><div>'+esc(x.p.name)+'</div><div class="goalsn">'+x.n+(x.n===1?' goal':' goals')+' <span class="chv" aria-hidden="true">&rsaquo;</span></div></li>';}).join('')+'</ul>';
   else h+='<p class="hint">Scorers show here once you log goals with a name.</p>';
   return h+'</section>';
 }
@@ -946,7 +965,7 @@ function isStandalone(){try{return (window.matchMedia&&matchMedia('(display-mode
 function installHidden(){try{return localStorage.getItem(LS+'-noinstall')==='1';}catch(e){return false;}}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DEFER=e;if(typeof render==='function'&&S!==null)render();});
 window.addEventListener('appinstalled',function(){DEFER=null;try{localStorage.setItem(LS+'-noinstall','1');}catch(e){}render();});
-function installBar(){if(isStandalone()||installHidden())return '';
+function installBar(){if(ADMIN||isStandalone()||installHidden()||(ui.sheet&&ui.sheet.type==='welcome'))return '';
   return '<div class="instbar"><div><b>Add to Home Screen</b><span>For live goal alerts</span></div><button class="btn primary" data-act="install">Add</button><button class="x" data-act="noInstall" aria-label="Hide">&times;</button></div>';}
 
 var FX={st:null,clk:null,tix:null,mid:null,us:null,them:null,seen:null,view:null,sheet:false};
@@ -997,7 +1016,8 @@ function fx(){
   if(open&&!FX.sheet){var bk=app.querySelector('.back');if(bk)bk.classList.add('pop');}
   FX.sheet=open;
 }
-function acc(key,title,inner,count){var o=ui.acc&&ui.acc[key];return '<section class="card acc'+(o?' open':'')+'"><button class="acch" data-act="acc" data-k="'+key+'" aria-expanded="'+(o?'true':'false')+'"><span>'+title+'</span>'+(count!=null?'<em>'+count+'</em>':'')+'<i class="chev"></i></button><div class="accb"><div class="acci">'+inner+'</div></div></section>';}
+function accOpen(k){return ui.acc&&(k in ui.acc)?!!ui.acc[k]:k==='league';}
+function acc(key,title,inner,count){var o=accOpen(key);return '<section class="card acc'+(o?' open':'')+'"><button class="acch" data-act="acc" data-k="'+key+'" aria-expanded="'+(o?'true':'false')+'"><span>'+title+'</span>'+(count!=null?'<em>'+count+'</em>':'')+'<i class="chev"></i></button><div class="accb"><div class="acci">'+inner+'</div></div></section>';}
 function stripCard(h){return h.replace(/^<section class="card"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/section>$/,'');}
 app.addEventListener('pointerdown',function(e){
   if(REDUCE)return;var t=e.target.closest&&e.target.closest('.btn,.team,.mrow,.chip,.acch');if(!t||t.disabled)return;
@@ -1258,9 +1278,9 @@ app.addEventListener('click',function(e){
     case 'setNumTyped':var fg3=byId(m.goals,ui.sheet&&ui.sheet.gid),nt=cleanNum($('#gNum').value);if(fg3&&nt){fg3.num=nt;if(!byId2(m.oppNums,nt))m.oppNums.push({num:nt,note:''});}ui.sheet=null;commit();break;
     case 'setPer':var fg4=byId(m.goals,ui.sheet&&ui.sheet.gid);if(fg4){var pp4=toInt(el.getAttribute('data-p'));if(pp4)fg4.per=pp4;}commit();break;
     case 'toggleFix':ui.showFix=!ui.showFix;render();break;
-    case 'welSkip':try{localStorage.setItem(LS+'-welcomed','1');}catch(e){}ui.sheet=null;render();break;
+    case 'welSkip':try{localStorage.setItem(LS+'-welcomed','1');localStorage.setItem(LS+'-noinstall','1');}catch(e){}ui.sheet=null;render();break;
     case 'welGo':var wt=[].map.call(app.querySelectorAll('input[name=welTeam]:checked'),function(x){return x.value;});if(!wt.length){flash('Tick a team first');break;}setAlertTeams(wt);try{localStorage.setItem(LS+'-welcomed','1');}catch(e){}ui.sheet=null;render();if(!PUSH.on)togglePush();else syncSub();break;
-    case 'acc':{var ak=el.getAttribute('data-k');ui.acc=ui.acc||{};ui.acc[ak]=!ui.acc[ak];var sec=el.closest('.acc');if(sec){sec.classList.toggle('open',!!ui.acc[ak]);el.setAttribute('aria-expanded',ui.acc[ak]?'true':'false');}break;}
+    case 'acc':{var ak=el.getAttribute('data-k');var wasO=accOpen(ak);ui.acc=ui.acc||{};ui.acc[ak]=!wasO;var sec=el.closest('.acc');if(sec){sec.classList.toggle('open',!!ui.acc[ak]);el.setAttribute('aria-expanded',ui.acc[ak]?'true':'false');}break;}
     case 'lifts':{var lmid=el.getAttribute('data-mid')||(ui.sheet&&ui.sheet.mid);ui.sheet={type:'lifts',mid:lmid};render();lfFetch(lmid,true);break;}
     case 'liftNew':{ui.sheet={type:'liftForm',kind:el.getAttribute('data-kind'),mid:ui.sheet.mid};render();break;}
     case 'liftClaim':{var lo=((LF.list[ui.sheet.mid]||[]).filter(function(x){return x.id===el.getAttribute('data-id');})[0])||{};ui.sheet={type:'liftForm',kind:'claim',mid:ui.sheet.mid,lift:lo.id,left:lo.left,owner:lo.name,area:lo.area};render();break;}
